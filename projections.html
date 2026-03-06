@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPulse — TFR Projections to 2045</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link rel="stylesheet" href="CSS/style.css" />
+  <link rel="stylesheet" href="CSS/projections.css" />
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">Geo<span>Pulse</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Map</a></li>
+    <li><a href="index.html#rankings">Rankings</a></li>
+    <li><a href="index.html#charts">Charts</a></li>
+    <li><a href="projections.html" class="nav-active">Projections</a></li>
+    <li><a href="methodology.html">Methodology</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="proj-hero">
+  <div class="proj-hero-text">
+    <div class="proj-eyebrow">Regression Analysis · 2006 – 2045</div>
+    <h1>Where is India's fertility<br/>headed — and how fast?</h1>
+    <p class="proj-hero-sub">
+      Three regression models fitted to NFHS-3, NFHS-4, and NFHS-5 data
+      for all 36 states. Projections extend to 2045 with 95% bootstrap
+      confidence intervals. Select any state to explore its trajectory.
+    </p>
+  </div>
+  <div class="proj-hero-stats" id="hero-stats">
+    <div class="proj-stat">
+      <div class="proj-stat-num" id="stat-severe">—</div>
+      <div class="proj-stat-label">States hitting severe decline before 2030</div>
+    </div>
+    <div class="proj-stat">
+      <div class="proj-stat-num recovering" id="stat-recovering">—</div>
+      <div class="proj-stat-label">States with recovery signal (TFR rising)</div>
+    </div>
+    <div class="proj-stat">
+      <div class="proj-stat-num" id="stat-above">—</div>
+      <div class="proj-stat-label">States still above replacement in 2026</div>
+    </div>
+    <div class="proj-stat">
+      <div class="proj-stat-num warn" id="stat-bihar">—</div>
+      <div class="proj-stat-label">Bihar projected TFR 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Chart Section ─────────────────────────────────────────────────── -->
+<section class="proj-chart-section" id="explorer">
+
+  <div class="proj-section-label">State Explorer</div>
+  <h2 class="proj-section-title">TFR Trajectory & Projection</h2>
+
+  <div class="proj-controls">
+
+    <!-- State selector -->
+    <div class="proj-control-group">
+      <label class="proj-control-label">State</label>
+      <div class="proj-select-wrapper">
+        <select id="state-select" class="proj-select"></select>
+      </div>
+    </div>
+
+    <!-- Model toggle -->
+    <div class="proj-control-group">
+      <label class="proj-control-label">Model</label>
+      <div class="proj-model-btns">
+        <button class="proj-model-btn active" data-model="Polynomial">Polynomial</button>
+        <button class="proj-model-btn" data-model="Linear">Linear</button>
+        <button class="proj-model-btn" data-model="Exponential">Exponential</button>
+      </div>
+    </div>
+
+    <!-- Show CI toggle -->
+    <div class="proj-control-group">
+      <label class="proj-control-label">Options</label>
+      <label class="proj-toggle">
+        <input type="checkbox" id="toggle-ci" checked />
+        <span class="proj-toggle-track"></span>
+        <span class="proj-toggle-label">95% CI Band</span>
+      </label>
+      <label class="proj-toggle">
+        <input type="checkbox" id="toggle-milestones" checked />
+        <span class="proj-toggle-track"></span>
+        <span class="proj-toggle-label">Milestones</span>
+      </label>
+    </div>
+
+  </div>
+
+  <div class="proj-chart-layout">
+
+    <!-- Main chart -->
+    <div class="proj-chart-wrap">
+      <div id="proj-chart"></div>
+    </div>
+
+    <!-- State info card -->
+    <div class="proj-info-card" id="info-card">
+      <div class="proj-info-state" id="info-state-name">Select a state</div>
+      <div class="proj-info-model" id="info-model-name">—</div>
+
+      <div class="proj-info-grid">
+        <div class="proj-info-item">
+          <div class="proj-info-val" id="info-nfhs3">—</div>
+          <div class="proj-info-key">NFHS-3 (2006)</div>
+        </div>
+        <div class="proj-info-item">
+          <div class="proj-info-val" id="info-nfhs4">—</div>
+          <div class="proj-info-key">NFHS-4 (2016)</div>
+        </div>
+        <div class="proj-info-item">
+          <div class="proj-info-val" id="info-nfhs5">—</div>
+          <div class="proj-info-key">NFHS-5 (2021)</div>
+        </div>
+        <div class="proj-info-item">
+          <div class="proj-info-val accent" id="info-proj26">—</div>
+          <div class="proj-info-key">Projected 2026</div>
+        </div>
+      </div>
+
+      <div class="proj-milestone-row" id="mile-replacement">
+        <div class="proj-milestone-dot" style="background:#C84B31"></div>
+        <div class="proj-milestone-text">
+          <div class="proj-milestone-label">Hits replacement (2.1)</div>
+          <div class="proj-milestone-val" id="info-yr-rep">—</div>
+        </div>
+      </div>
+      <div class="proj-milestone-row" id="mile-severe">
+        <div class="proj-milestone-dot" style="background:#9333EA"></div>
+        <div class="proj-milestone-text">
+          <div class="proj-milestone-label">Hits severe decline (1.5)</div>
+          <div class="proj-milestone-val" id="info-yr-sev">—</div>
+        </div>
+      </div>
+
+      <div class="proj-model-rmse" id="info-rmse"></div>
+
+      <div class="proj-momentum-bar">
+        <div class="proj-momentum-label">Momentum</div>
+        <div class="proj-momentum-track">
+          <div class="proj-momentum-fill" id="momentum-fill"></div>
+        </div>
+        <div class="proj-momentum-val" id="momentum-val">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── All States Table ──────────────────────────────────────────────── -->
+<section class="proj-table-section" id="all-states">
+  <div class="proj-section-label">Full Ranking</div>
+  <h2 class="proj-section-title">All 36 States — Sorted by Urgency</h2>
+  <p class="proj-section-intro">
+    Default sort: year hitting severe decline (soonest first).
+    Click any column header to re-sort. Click any row to load that state in the explorer above.
+  </p>
+
+  <div class="proj-table-wrap">
+    <table class="proj-table" id="states-table">
+      <thead>
+        <tr>
+          <th data-col="rank">#</th>
+          <th data-col="state">State</th>
+          <th data-col="nfhs5">NFHS-5</th>
+          <th data-col="proj_2026">2026 est.</th>
+          <th data-col="yr_severe" class="active-sort">Severe decline ↑</th>
+          <th data-col="yr_replacement">Replacement</th>
+          <th data-col="best_model">Model</th>
+          <th data-col="trajectory">Status</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Predictions Findings ──────────────────────────────────────────── -->
+<section class="proj-findings-section" id="predictions">
+  <div class="proj-section-label">Model Findings</div>
+  <h2 class="proj-section-title">What the regression reveals</h2>
+
+  <div class="proj-findings-grid">
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">01</div>
+      <div class="proj-finding-tag">Recovery Signal</div>
+      <h3>Kerala & Tamil Nadu are the only states projected to rise</h3>
+      <p>Polynomial regression — which best fits both states — projects their TFR rising back toward 1.8–2.0 by 2026. The curvature coefficient (a &gt; 0) confirms a genuine U-shaped trajectory, not noise. No other state shows this pattern.</p>
+    </div>
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">02</div>
+      <div class="proj-finding-tag">Fastest Collapse</div>
+      <h3>25 of 36 states hit severe decline before 2030</h3>
+      <p>Severe decline is defined as TFR below 1.5 — the level South Korea crossed in the mid-1990s before its demographic crisis became irreversible. More than two-thirds of India's states are projected to cross this threshold within this decade.</p>
+    </div>
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">03</div>
+      <div class="proj-finding-tag">The Bihar Clock</div>
+      <h3>Bihar crosses replacement by 2031 — severe decline by 2036</h3>
+      <p>With 130 million people and the lowest GDP in the dataset, Bihar has the least infrastructure to absorb an aging population. Its projected crossing of the replacement threshold in 2031 starts a dependency clock with no safety net.</p>
+    </div>
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">04</div>
+      <div class="proj-finding-tag">Model Selection</div>
+      <h3>Polynomial won 32 of 36 states — India's decline is non-linear</h3>
+      <p>The dominance of polynomial over linear confirms that India's fertility transition is not happening at a constant rate. Most states show deceleration (slowing decline) or acceleration — a straight line systematically misrepresents their trajectory.</p>
+    </div>
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">05</div>
+      <div class="proj-finding-tag">Convergence</div>
+      <h3>North-South gap narrows — but through collapse, not catch-up</h3>
+      <p>Bihar, UP, and Rajasthan are declining fast enough that by 2035 their projected TFR will be within 0.3 of Kerala and Tamil Nadu. The convergence is not because the South recovered — it is because the North is falling faster than expected.</p>
+    </div>
+
+    <div class="proj-finding-card">
+      <div class="proj-finding-num">06</div>
+      <div class="proj-finding-tag">Uncertainty</div>
+      <h3>Wide CI bands reveal where predictions are least reliable</h3>
+      <p>States with the widest 95% confidence intervals — Manipur, Meghalaya, Nagaland — are those where the trajectory changed direction between survey rounds. Three data points cannot reliably constrain a model for states mid-transition.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">Geo<span>Pulse</span></div>
+  <div class="footer-meta">
+    Models: Linear · Polynomial (deg 2) · Exponential Decay<br/>
+    CI: 95% Bootstrap (300 iterations) · Data: NFHS-3/4/5 · IIPS<br/>
+    Projections are model estimates — not forecasts
+  </div>
+</footer>
+
+<script src="JScript/projections.js"></script>
+</body>
+</html>

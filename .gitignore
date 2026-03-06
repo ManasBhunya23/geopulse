@@ -1,0 +1,44 @@
+# ── Secrets ──────────────────────────────────────────────────────────
+.env
+kaggle.json
+*.key
+
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# ── Jupyter ───────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_metadata
+
+# ── Data — raw & large files ─────────────────────────────────────────
+data/raw/
+Data_India/
+World_Fertility_Data/
+
+# Regression intermediate outputs — reproducible from notebooks
+India/Regression/Outputs/*.png
+India/Regression/Outputs/*.csv
+# Keep the final projections JSON — website needs it
+!India/Regression/Outputs/india_tfr_final_projections.json
+
+# Loose CSVs in Regression folder
+India/Regression/*.csv
+
+# ── OS ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ───────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+
+# ── Node ─────────────────────────────────────────────────────────────
+node_modules/
+package-lock.json

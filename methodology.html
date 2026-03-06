@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPulse — Methodology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="CSS/style.css" />
+  <link rel="stylesheet" href="CSS/methodology.css" />
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">Geo<span>Pulse</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Map</a></li>
+    <li><a href="index.html#rankings">Rankings</a></li>
+    <li><a href="projections.html">Projections</a></li>
+    <li><a href="methodology.html" class="nav-active">Methodology</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="meth-hero">
+  <div class="meth-hero-inner">
+    <div class="meth-eyebrow">Documentation · RSI v3</div>
+    <h1>How GeoPulse<br/><em>measures</em> demographic risk</h1>
+    <p>
+      A full account of the Reproductive Stress Index — its construction,
+      data sources, weighting rationale, regression pipeline, and known limitations.
+    </p>
+    <div class="meth-toc">
+      <a href="#rsi">01 — RSI Formula</a>
+      <a href="#dimensions">02 — Four Dimensions</a>
+      <a href="#data">03 — Data Sources</a>
+      <a href="#regression">04 — Regression Models</a>
+      <a href="#versions">05 — Version History</a>
+      <a href="#limitations">06 — Limitations</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── 01 RSI Formula ───────────────────────────────────────────────── -->
+<section class="meth-section" id="rsi">
+  <div class="meth-section-inner">
+    <div class="meth-label">01</div>
+    <h2>The RSI Formula</h2>
+    <p>
+      The <strong>Reproductive Stress Index (RSI)</strong> is a composite score
+      from 0–100 that measures the demographic and structural vulnerability of
+      an Indian state. A higher score means the state is better positioned to
+      manage fertility decline — lower means it faces compounding risks.
+    </p>
+
+    <div class="meth-formula-block">
+      <div class="meth-formula">
+        RSI = 0.35 · <span class="f-pop">P</span>
+            + 0.30 · <span class="f-econ">E</span>
+            + 0.20 · <span class="f-soc">S</span>
+            + 0.15 · <span class="f-geo">G</span>
+      </div>
+      <div class="meth-formula-legend">
+        <div><span class="f-pop">P</span> Population Score — fertility trajectory, age structure, dependency ratio</div>
+        <div><span class="f-econ">E</span> Economic Score — GDP per capita, infrastructure, labour market</div>
+        <div><span class="f-soc">S</span> Social Score — female education, healthcare, HDI components</div>
+        <div><span class="f-geo">G</span> Geopolitical Score — conflict exposure, disaster vulnerability, stability</div>
+      </div>
+    </div>
+
+    <h3>Why these weights?</h3>
+    <p>
+      Population receives the highest weight (35%) because RSI is fundamentally
+      a fertility stress index — the rate and trajectory of TFR decline is the
+      primary signal. Economic capacity (30%) determines whether a state can
+      absorb demographic change through pension systems, healthcare, and migration.
+      Social infrastructure (20%) captures long-run resilience — educated women
+      and strong healthcare systems buffer demographic shocks. Geopolitical
+      stability (15%) is the softest signal and receives the lowest weight
+      deliberately — it modulates the score without dominating it.
+    </p>
+
+    <div class="meth-callout">
+      All four component scores are normalized to 0–100 before aggregation.
+      Raw values (TFR, GDP per capita, HDI) are min-max scaled across the
+      36-state dataset so no single outlier distorts the composite.
+    </div>
+  </div>
+</section>
+
+<!-- ── 02 Four Dimensions ────────────────────────────────────────────── -->
+<section class="meth-section alt" id="dimensions">
+  <div class="meth-section-inner">
+    <div class="meth-label">02</div>
+    <h2>Four Dimensions</h2>
+
+    <div class="meth-dim-grid">
+
+      <div class="meth-dim-card pop">
+        <div class="meth-dim-header">
+          <div class="meth-dim-tag">Population · 35%</div>
+          <div class="meth-dim-weight">P</div>
+        </div>
+        <p>Constructed from three sub-indicators:</p>
+        <ul>
+          <li><strong>TFR (NFHS-5)</strong> — current fertility rate. States below 1.5 receive the lowest sub-score. States between 1.8–2.1 receive moderate scores. States still above 2.1 receive higher scores (more buffer before severe decline).</li>
+          <li><strong>TFR trajectory</strong> — direction of change from NFHS-4 to NFHS-5. States rising (Kerala, Tamil Nadu) receive a positive adjustment. States in freefall (Nagaland −1.0) receive a penalty.</li>
+          <li><strong>Age dependency ratio</strong> — estimated from census data. States with a growing youth bulge score higher; states already showing elderly dependency score lower.</li>
+        </ul>
+      </div>
+
+      <div class="meth-dim-card econ">
+        <div class="meth-dim-header">
+          <div class="meth-dim-tag">Economic · 30%</div>
+          <div class="meth-dim-weight">E</div>
+        </div>
+        <p>Constructed from three sub-indicators:</p>
+        <ul>
+          <li><strong>GDP per capita (GSDP / population)</strong> — primary economic signal. Min-max normalized. Goa and Delhi anchor the top; Bihar and UP anchor the bottom.</li>
+          <li><strong>GSDP growth rate</strong> — 5-year average (2016–2021). Captures momentum rather than just absolute level.</li>
+          <li><strong>Infrastructure index</strong> — composite of road density, electrification, and broadband penetration from government surveys.</li>
+        </ul>
+      </div>
+
+      <div class="meth-dim-card soc">
+        <div class="meth-dim-header">
+          <div class="meth-dim-tag">Social · 20%</div>
+          <div class="meth-dim-weight">S</div>
+        </div>
+        <p>Constructed from NFHS-5 direct survey data:</p>
+        <ul>
+          <li><strong>Female literacy rate</strong> — strongest single predictor of fertility decline. Kerala and Mizoram lead; Bihar and Rajasthan trail significantly.</li>
+          <li><strong>Institutional delivery rate</strong> — % of births in medical facilities. Proxy for healthcare access quality.</li>
+          <li><strong>Contraceptive prevalence rate (CPR)</strong> — % of married women using modern contraception. Direct policy-relevant signal.</li>
+          <li><strong>Women completing 12+ years education</strong> — longer-run structural indicator separating states with genuine social capital from those relying on top-down programs.</li>
+        </ul>
+      </div>
+
+      <div class="meth-dim-card geo">
+        <div class="meth-dim-header">
+          <div class="meth-dim-tag">Geopolitical · 15%</div>
+          <div class="meth-dim-weight">G</div>
+        </div>
+        <p>Equal-weighted composite of four factors (Scheme C):</p>
+        <ul>
+          <li><strong>Border conflict proximity (25%)</strong> — geographic exposure to active Line of Control (Pakistan), Line of Actual Control (China), and Myanmar border. Scored from MHA ceasefire violation data and SATP conflict databases.</li>
+          <li><strong>Insurgency intensity (25%)</strong> — SATP incident counts 2015–2021. Naxal belt states (Chhattisgarh, Jharkhand) and Northeast states penalized by historical and ongoing incident rates.</li>
+          <li><strong>Disaster vulnerability (25%)</strong> — NDMA composite index covering flood, cyclone, drought, and earthquake exposure frequency.</li>
+          <li><strong>Communal tension (25%)</strong> — NCRB communal riot incidents 2015–2021 normalized by state population.</li>
+        </ul>
+        <p class="meth-dim-note">
+          Scheme C (equal weight) was selected after testing four weighting
+          configurations. Spearman rank correlations between all schemes
+          exceeded 0.986 — scheme choice does not materially affect rankings.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 03 Data Sources ───────────────────────────────────────────────── -->
+<section class="meth-section" id="data">
+  <div class="meth-section-inner">
+    <div class="meth-label">03</div>
+    <h2>Data Sources</h2>
+
+    <div class="meth-sources-table">
+      <div class="meth-source-row header">
+        <div>Dataset</div>
+        <div>Source</div>
+        <div>Year</div>
+        <div>Used for</div>
+      </div>
+      <div class="meth-source-row">
+        <div>National Family Health Survey (NFHS-3)</div>
+        <div>IIPS / Ministry of Health</div>
+        <div>2005–06</div>
+        <div>TFR baseline, time series</div>
+      </div>
+      <div class="meth-source-row">
+        <div>National Family Health Survey (NFHS-4)</div>
+        <div>IIPS / Ministry of Health</div>
+        <div>2015–16</div>
+        <div>TFR midpoint, social indicators</div>
+      </div>
+      <div class="meth-source-row">
+        <div>National Family Health Survey (NFHS-5)</div>
+        <div>IIPS / Ministry of Health</div>
+        <div>2019–21</div>
+        <div>TFR current, all social sub-scores</div>
+      </div>
+      <div class="meth-source-row">
+        <div>Gross State Domestic Product</div>
+        <div>Ministry of Statistics (MoSPI)</div>
+        <div>2021–22</div>
+        <div>Economic score, GDP per capita</div>
+      </div>
+      <div class="meth-source-row">
+        <div>State-level Infrastructure Index</div>
+        <div>RBI State Finances Report</div>
+        <div>2021</div>
+        <div>Economic score sub-component</div>
+      </div>
+      <div class="meth-source-row">
+        <div>SATP Incident Database</div>
+        <div>South Asia Terrorism Portal</div>
+        <div>2015–2021</div>
+        <div>Insurgency sub-score</div>
+      </div>
+      <div class="meth-source-row">
+        <div>NDMA Vulnerability Index</div>
+        <div>National Disaster Management Authority</div>
+        <div>2021</div>
+        <div>Disaster sub-score</div>
+      </div>
+      <div class="meth-source-row">
+        <div>NCRB Crime Statistics</div>
+        <div>National Crime Records Bureau</div>
+        <div>2015–2021</div>
+        <div>Communal tension sub-score</div>
+      </div>
+      <div class="meth-source-row">
+        <div>Census of India</div>
+        <div>Office of the Registrar General</div>
+        <div>2011 (projected)</div>
+        <div>Population, age structure</div>
+      </div>
+      <div class="meth-source-row">
+        <div>World Bank WDI</div>
+        <div>World Bank Open Data</div>
+        <div>2023</div>
+        <div>Global comparison (Phase 2)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 04 Regression Models ──────────────────────────────────────────── -->
+<section class="meth-section alt" id="regression">
+  <div class="meth-section-inner">
+    <div class="meth-label">04</div>
+    <h2>Regression Models</h2>
+    <p>
+      Three models were fitted independently for all 36 states using
+      NFHS-3, NFHS-4, and NFHS-5 as the three observation points.
+      The best-fit model per state was selected by lowest RMSE.
+      Polynomial regression won 32 of 36 states.
+    </p>
+
+    <div class="meth-model-grid">
+
+      <div class="meth-model-card">
+        <div class="meth-model-name linear">Linear</div>
+        <div class="meth-model-eq">TFR(t) = β₁·t + β₀</div>
+        <p>Assumes TFR falls at a constant rate each year. Interpretable — slope directly gives annual decline. Fails for states with non-monotonic trajectories (Kerala, Tamil Nadu recovery).</p>
+        <div class="meth-model-won">Won: 4 states</div>
+      </div>
+
+      <div class="meth-model-card">
+        <div class="meth-model-name poly">Polynomial</div>
+        <div class="meth-model-eq">TFR(t) = a·t² + b·t + c</div>
+        <p>Degree-2 parabola captures curvature — deceleration, acceleration, and recovery. The <em>a</em> coefficient is the key signal: a &gt; 0 indicates a recovery curve; a &lt; 0 indicates accelerating decline. With 3 data points, polynomial achieves perfect in-sample fit (RMSE = 0).</p>
+        <div class="meth-model-won">Won: 32 states</div>
+      </div>
+
+      <div class="meth-model-card">
+        <div class="meth-model-name exp">Exponential</div>
+        <div class="meth-model-eq">TFR(t) = (L − f)·e<sup>−kt</sup> + f</div>
+        <p>Demographically most realistic — TFR asymptotically approaches a floor <em>f</em> and never crosses it. Parameter <em>k</em> is the decay rate; half-life = ln(2)/k. Fitted via scipy curve_fit (Levenberg-Marquardt). Used for 95% bootstrap confidence intervals on all projections.</p>
+        <div class="meth-model-won">Won: 0 states</div>
+      </div>
+
+    </div>
+
+    <h3>Confidence Intervals</h3>
+    <p>
+      95% confidence intervals are computed via bootstrap resampling (300 iterations).
+      At each iteration, residuals from the fitted model are resampled with replacement
+      and added to the predicted values to generate a perturbed observation set.
+      The model is re-fitted on this set, producing a new projection curve.
+      The 2.5th and 97.5th percentiles of the 300 curves form the CI band.
+      Wide CI bands indicate states where the trajectory changed direction
+      between survey rounds — the model is least reliable for these states.
+    </p>
+
+    <h3>Projection Horizon</h3>
+    <p>
+      All projections extend to 2045. Confidence in projections degrades
+      significantly beyond 2035 given only three observation points. Milestone
+      years (hitting replacement at 2.1, hitting severe decline at 1.5) should
+      be read as order-of-magnitude estimates, not precise forecasts.
+      The NFHS-6 survey (~2026) will provide a fourth data point that will
+      substantially tighten projection uncertainty.
+    </p>
+  </div>
+</section>
+
+<!-- ── 05 Version History ────────────────────────────────────────────── -->
+<section class="meth-section" id="versions">
+  <div class="meth-section-inner">
+    <div class="meth-label">05</div>
+    <h2>Version History</h2>
+
+    <div class="meth-versions">
+
+      <div class="meth-version-row">
+        <div class="meth-version-tag">v1</div>
+        <div class="meth-version-body">
+          <div class="meth-version-title">RSI v1 — Initial build</div>
+          <p>Population, Economic, and Social dimensions with placeholder
+          geopolitical scores (flat 50.0 for all states). Social dimension
+          used HDI proxies rather than direct NFHS-5 survey data.
+          Global comparison not yet included.</p>
+        </div>
+      </div>
+
+      <div class="meth-version-row">
+        <div class="meth-version-tag">v2</div>
+        <div class="meth-version-body">
+          <div class="meth-version-title">RSI v2 — Real social dimension</div>
+          <p>Social score rebuilt from direct NFHS-5 variables: female literacy,
+          institutional delivery rate, contraceptive prevalence, and women's
+          education attainment. Global Phase 2 analysis added — India's TFR
+          trajectory compared to South Korea, Japan, Israel, and global average.
+          Convergence speed analysis added.</p>
+        </div>
+      </div>
+
+      <div class="meth-version-row current">
+        <div class="meth-version-tag">v3</div>
+        <div class="meth-version-body">
+          <div class="meth-version-title">RSI v3 — Real geopolitical dimension <span class="meth-current-badge">Current</span></div>
+          <p>Geopolitical score replaced placeholder with four-factor composite:
+          border conflict, insurgency intensity (SATP), disaster vulnerability
+          (NDMA), and communal tension (NCRB). Four weighting schemes tested
+          (A–D); Scheme C (equal weight) selected after Spearman correlation
+          analysis confirmed scheme choice does not materially affect rankings
+          (all inter-scheme r &gt; 0.986). Time series regression pipeline added:
+          Linear, Polynomial, and Exponential Decay models fitted for all 36
+          states with 95% bootstrap confidence intervals and projections to 2045.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 06 Limitations ────────────────────────────────────────────────── -->
+<section class="meth-section alt" id="limitations">
+  <div class="meth-section-inner">
+    <div class="meth-label">06</div>
+    <h2>Limitations</h2>
+
+    <div class="meth-limits-grid">
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">Three data points per state</div>
+        <p>All regression models are fitted on three observations (NFHS-3, 4, 5).
+        Polynomial regression perfectly interpolates three points by construction —
+        RMSE of zero does not indicate model quality, only that a degree-2
+        polynomial has exactly three parameters for three points. Projections
+        beyond 2030 carry substantial uncertainty.</p>
+      </div>
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">State-level aggregation hides intra-state inequality</div>
+        <p>Maharashtra's RSI score masks the gap between Mumbai (TFR ~1.4) and
+        Vidarbha (TFR ~2.3). District-level analysis would reveal substantially
+        more variance. The current dataset treats each state as homogeneous,
+        which is a significant simplification for large, diverse states.</p>
+      </div>
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">2011 Census population data</div>
+        <p>India's 2021 Census was delayed. All population-based calculations
+        (age structure, dependency ratios, per capita metrics) use 2011 Census
+        data with linear projections. States with high out-migration or
+        urbanization (UP, Bihar) may have significantly different actual
+        population structures than the projections suggest.</p>
+      </div>
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">Geopolitical scores are researcher-assigned</div>
+        <p>The border conflict, insurgency, disaster, and communal sub-scores
+        are scored on a 0–100 scale using referenced data sources but involve
+        judgment in aggregation. The equal-weighting (Scheme C) was chosen for
+        defensibility, not because equal weights are demonstrably correct.
+        A different researcher might score J&K's border exposure differently.</p>
+      </div>
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">RSI is not a causal model</div>
+        <p>RSI measures correlation between structural factors and demographic
+        vulnerability. It does not claim that high GDP causes higher RSI, or
+        that insurgency causes low fertility. The index is descriptive and
+        comparative — it ranks states on observable conditions, not on
+        underlying mechanisms.</p>
+      </div>
+
+      <div class="meth-limit">
+        <div class="meth-limit-title">Recovery signal uncertainty</div>
+        <p>Kerala and Tamil Nadu show TFR rising from NFHS-4 to NFHS-5.
+        The polynomial model projects this recovery continuing. However,
+        one data point of increase is insufficient to confirm a structural
+        recovery — it may reflect survey noise, boundary changes, or
+        a temporary reversal. NFHS-6 data will be critical for validation.</p>
+      </div>
+
+    </div>
+
+    <div class="meth-callout dark">
+      GeoPulse is a research and learning project. It is not affiliated with
+      IIPS, the Ministry of Health, or any government body. All analysis
+      represents the authors' interpretation of publicly available data.
+      Methodology, code, and data are available for review.
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">Geo<span>Pulse</span></div>
+  <div class="footer-meta">
+    RSI v3 · Equal-weight Geopolitical Scheme · Polynomial Regression (32/36 states)<br/>
+    Data: NFHS-3/4/5 · IIPS · MoSPI · SATP · NDMA · NCRB · World Bank<br/>
+    Projections are model estimates, not forecasts · NFHS-6 (~2026) will update this analysis
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPulse — India Demographic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link rel="stylesheet" href="CSS/style.css" />
+  <style>
+    /* ── State card projection block ─────────────────────────────── */
+    .proj-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 0.85rem 0 0.75rem;
+    }
+    .proj-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .proj-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+    .proj-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+    }
+    .proj-model-tag {
+      font-size: 0.65rem !important;
+      color: rgba(255,255,255,0.4) !important;
+      font-weight: 400 !important;
+    }
+    .proj-link {
+      display: block;
+      margin-top: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: #E8A87C;
+      text-decoration: none;
+      text-align: right;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .proj-link:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">Geo<span>Pulse</span></div>
+  <ul class="nav-links">
+    <li><a href="#map">Map</a></li>
+    <li><a href="#rankings">Rankings</a></li>
+    <li><a href="#theory">Analysis</a></li>
+    <li><a href="#findings">Findings</a></li>
+    <li><a href="#charts">Charts</a></li>
+    <li><a href="projections.html" style="color:var(--accent2)">Projections →</a></li>
+    <li><a href="methodology.html">Methodology</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+<section class="hero" id="top">
+  <div class="hero-text">
+    <div class="hero-eyebrow">India Demographic Intelligence</div>
+    <h1>India is not<br/>growing.<br/>It is <em>fracturing.</em></h1>
+    <p class="hero-sub">
+      31 of 36 Indian states have already crossed below the population replacement threshold.
+      This is not a population explosion. It is a silent demographic collapse — unfolding
+      at different speeds in different places, for reasons rooted in economics, culture,
+      and the mathematics of the modern mating market.
+    </p>
+    <a href="#map" class="hero-cta">Explore the Data ↓</a>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-number red">31/36</div>
+        <div class="hero-stat-label">States Below Replacement</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">−1.0</div>
+        <div class="hero-stat-label">Fastest TFR Drop</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number green">0.86</div>
+        <div class="hero-stat-label">RSI–GDP Correlation</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">2.1</div>
+        <div class="hero-stat-label">Replacement Threshold</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-map-side">
+    <div id="hero-map"><div class="loading-msg">Loading map…</div></div>
+  </div>
+</section>
+
+<!-- ── Insight Strip ────────────────────────────────────────────────── -->
+<div class="insight-strip">
+  <div class="insight-item">
+    <div class="insight-number danger">1.10</div>
+    <div class="insight-desc">Sikkim TFR — the lowest in India, closer to South Korea than the national average</div>
+  </div>
+  <div class="insight-item">
+    <div class="insight-number warn">3.00</div>
+    <div class="insight-desc">Bihar TFR — still above replacement but falling at −0.4 per survey cycle</div>
+  </div>
+  <div class="insight-item">
+    <div class="insight-number good">68.1</div>
+    <div class="insight-desc">Kerala RSI — highest in dataset, beating its own GDP by +6.4 points</div>
+  </div>
+  <div class="insight-item">
+    <div class="insight-number danger">35.3</div>
+    <div class="insight-desc">Uttar Pradesh RSI — 200M people, lowest social score, underperforming its wealth</div>
+  </div>
+</div>
+
+<!-- ── Map Section ──────────────────────────────────────────────────── -->
+<section class="map-section" id="map">
+  <div class="section-label">Interactive Explorer</div>
+  <h2 class="section-title">The Demographic Map of India</h2>
+  <p class="section-intro">
+    Click any state to see its full profile. Toggle between RSI (composite sustainability score)
+    and TFR (fertility rate) views. Hover for a quick summary.
+  </p>
+
+  <div class="map-controls">
+    <button class="map-btn active" data-metric="rsi">RSI Score</button>
+    <button class="map-btn" data-metric="tfr">Fertility Rate</button>
+    <button class="map-btn" data-metric="gdp">GDP Per Capita</button>
+  </div>
+
+  <div class="map-container">
+    <div>
+      <div id="main-map">
+        <div class="loading-msg">Loading India map…<br/><br/>
+          <span style="font-size:0.7rem;opacity:0.6">Make sure india.json and india_states_final.json<br/>are in the same folder as index.html.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-panel">
+      <div class="state-card" id="state-card">
+        <div class="state-card-name" id="card-name">Select a State</div>
+        <div class="state-card-band" id="card-band">Click any state on the map</div>
+        <div class="state-rsi-big" id="card-rsi">—</div>
+        <div class="state-rsi-label">Regional Sustainability Index</div>
+        <div class="state-metrics" id="card-metrics">
+          <div class="state-metric">
+            <div class="state-metric-val" id="m-tfr">—</div>
+            <div class="state-metric-key">TFR (NFHS-5)</div>
+          </div>
+          <div class="state-metric">
+            <div class="state-metric-val" id="m-change">—</div>
+            <div class="state-metric-key">TFR Change</div>
+          </div>
+          <div class="state-metric">
+            <div class="state-metric-val" id="m-gdp">—</div>
+            <div class="state-metric-key">GDP per Capita</div>
+          </div>
+          <div class="state-metric">
+            <div class="state-metric-val" id="m-pop">—</div>
+            <div class="state-metric-key">Population</div>
+          </div>
+        </div>
+        <div class="dim-bars" id="card-dims">
+          <div class="dim-bar-row">
+            <div class="dim-bar-label">Pop</div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" id="bar-pop" style="width:0%;background:#2563A8"></div></div>
+            <div class="dim-bar-val" id="val-pop">—</div>
+          </div>
+          <div class="dim-bar-row">
+            <div class="dim-bar-label">Econ</div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" id="bar-econ" style="width:0%;background:#1A6B3C"></div></div>
+            <div class="dim-bar-val" id="val-econ">—</div>
+          </div>
+          <div class="dim-bar-row">
+            <div class="dim-bar-label">Social</div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" id="bar-soc" style="width:0%;background:#C9960C"></div></div>
+            <div class="dim-bar-val" id="val-soc">—</div>
+          </div>
+          <div class="dim-bar-row">
+            <div class="dim-bar-label">Geo</div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" id="bar-geo" style="width:0%;background:#6B7280"></div></div>
+            <div class="dim-bar-val" id="val-geo">—</div>
+          </div>
+        </div>
+
+        <!-- Projection block — populated by map.js when projections JSON is loaded -->
+        <div id="card-proj-block" style="display:none"></div>
+
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-title">RSI Band Legend</div>
+        <div class="legend-items">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#1A6B3C"></div>
+            <div class="legend-label">Thriving</div>
+            <div class="legend-range">65–100</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#C9960C"></div>
+            <div class="legend-label">Stable</div>
+            <div class="legend-range">57–65</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#C05E1A"></div>
+            <div class="legend-label">At Risk</div>
+            <div class="legend-range">48–57</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#C84B31"></div>
+            <div class="legend-label">Critical</div>
+            <div class="legend-range">0–48</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Rankings ─────────────────────────────────────────────────────── -->
+<section class="rankings-section" id="rankings">
+  <div class="section-label">State Rankings</div>
+  <h2 class="section-title">Who is thriving, who is at risk?</h2>
+  <p class="section-intro">
+    Ranked by the Regional Sustainability Index — a composite of population health,
+    economic vitality, social cohesion, and geopolitical stability.
+  </p>
+  <div class="rankings-grid">
+    <div>
+      <div class="ranking-group-title">Top Performers</div>
+      <div id="top-rankings"></div>
+    </div>
+    <div>
+      <div class="ranking-group-title">Needs Attention</div>
+      <div id="bottom-rankings"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Game Theory ──────────────────────────────────────────────────── -->
+<section class="theory-section" id="theory">
+  <div class="section-label">Analytical Framework</div>
+  <h2 class="section-title">A Game Theory Reading of the Data</h2>
+  <p class="section-intro">
+    Fertility decline is not simply economics or education. It is the emergent result
+    of millions of individually rational decisions — each locally sensible,
+    collectively catastrophic.
+  </p>
+  <div class="theory-cards">
+    <div class="theory-card" data-num="01">
+      <div class="theory-card-tag">Signalling Game</div>
+      <h3>The Mating Market Breaks Down</h3>
+      <p>As female education and income rise, reservation criteria for partners rise with them. The top 20% of men attract all available women. The bottom 40% are effectively priced out of the market. Delayed partnership mechanically reduces fertility — not by choice but by mathematics.</p>
+    </div>
+    <div class="theory-card" data-num="02">
+      <div class="theory-card-tag">Prisoner's Dilemma</div>
+      <h3>The Parenthood Defection Equilibrium</h3>
+      <p>Having children in a competitive urban economy is individually costly and collectively necessary. Each couple choosing not to have children is rationally defecting. When enough couples defect, the Nash equilibrium produces demographic collapse — even in societies that value children culturally.</p>
+    </div>
+    <div class="theory-card" data-num="03">
+      <div class="theory-card-tag">Coordination Problem</div>
+      <h3>The Dependency Trap Has No Exit</h3>
+      <p>When TFR falls below replacement for a generation, the working-age population shrinks relative to the elderly. Higher dependency costs make having children even less affordable for the next generation. South Korea is already inside this trap. India's developed south is entering it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Findings ─────────────────────────────────────────────────────── -->
+<section class="findings-section" id="findings">
+  <div class="section-label">Key Findings</div>
+  <h2 class="section-title">What India's data actually reveals</h2>
+  <p class="section-intro">
+    Phase 1 analysis of NFHS-5 state-level data, GDP per capita, and the
+    Regional Sustainability Index reveals three distinct demographic Indias
+    coexisting within one political boundary.
+  </p>
+  <div class="findings-grid">
+    <div>
+      <div class="finding-item">
+        <div class="finding-tag">Finding 01</div>
+        <h3>The Recovery Signal in the South</h3>
+        <p>Kerala and Tamil Nadu — long below replacement — show a positive TFR change of +0.1 to +0.2. Fertility is ticking back up after decades of decline. This rare global pattern may suggest these states are finding a natural floor around 1.8, driven by improved female economic security rather than policy intervention.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-tag">Finding 02</div>
+        <h3>Meghalaya — The Israel Within India</h3>
+        <p>Meghalaya holds a TFR of 2.9 with almost no change, in a high-education, majority-Christian, matrilineal tribal state. It mirrors Israel's anomaly exactly: strong community identity, religious cohesion, and cultural valuation of children as community survival rather than personal lifestyle choices.</p>
+      </div>
+      <div class="pullquote">
+        <p>"The societies that maintain replacement-level fertility are those that have maintained a shared narrative about why children matter — to the community, not just the individual couple."</p>
+      </div>
+    </div>
+    <div>
+      <div class="finding-item">
+        <div class="finding-tag">Finding 03</div>
+        <h3>Maharashtra — Wealth Without Sustainability</h3>
+        <p>India's richest state by total GDP dramatically underperforms its wealth, scoring 7.7 RSI points below what its GDP would predict. Wealth concentrated in Mumbai while 112 million people across the state have uneven access to infrastructure, healthcare, and opportunity.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-tag">Finding 04</div>
+        <h3>The Nagaland-Ladakh Shock</h3>
+        <p>Both states recorded a TFR drop of exactly −1.0 in a single survey cycle — roughly 5 years. South Korea's catastrophic fertility collapse took three decades. These states appear to have compressed that transition into one generation, driven by rapid modernization without cultural adaptation infrastructure.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-tag">Finding 05</div>
+        <h3>Bihar's Dual Risk Window</h3>
+        <p>Bihar has the lowest GDP in the dataset yet still underperforms expectations by 9.9 RSI points. Its TFR of 3.0 is falling at −0.4 per cycle. When it crosses below replacement — likely within two survey cycles — it will face an aging population crisis without Kerala's remittance economy or healthcare base to absorb it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Charts ───────────────────────────────────────────────────────── -->
+<section class="charts-section" id="charts">
+  <div class="section-label">Data Visualisations</div>
+  <h2 class="section-title">The evidence, chart by chart</h2>
+  <p class="section-intro">
+    Seven charts built from NFHS-5, World Bank, and Our World in Data sources.
+    Each answers a different question about India's demographic trajectory
+    and how it compares to the rest of the world.
+  </p>
+
+  <div class="chart-phase-divider">
+    <div class="chart-phase-divider-line"></div>
+    <div class="chart-phase-divider-label">Phase 1 — India State Analysis</div>
+    <div class="chart-phase-divider-line"></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-block full-width">
+      <img class="chart-img" src="charts/india_rsi_chart_v2.png" alt="India RSI leaderboard v2" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">RSI Leaderboard v2</div>
+        <h3>Regional Sustainability Index — All 36 States Ranked</h3>
+        <p>Composite score across population health, economic vitality, and social development (real literacy + healthcare data). Goa, Delhi, and Sikkim lead. Bihar and Nagaland are in the critical band.</p>
+      </div>
+    </div>
+    <div class="chart-block">
+      <img class="chart-img" src="charts/india_state_tfr.png" alt="India state TFR bar chart" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">Fertility Position</div>
+        <h3>31 of 36 States Already Below Replacement</h3>
+        <p>The population explosion narrative is obsolete. Most of India is already in demographic decline territory as of the 2019–21 survey.</p>
+      </div>
+    </div>
+    <div class="chart-block">
+      <img class="chart-img" src="charts/india_tfr_bubble.png" alt="India TFR bubble chart" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">Fertility Velocity</div>
+        <h3>Position vs Rate of Change — Where Is Each State Headed?</h3>
+        <p>Nagaland and Ladakh dropped TFR by 1.0 in a single survey cycle. Kerala and Tamil Nadu show a rare positive tick — a potential recovery signal.</p>
+      </div>
+    </div>
+    <div class="chart-block full-width">
+      <img class="chart-img" src="charts/india_rsi_vs_gdp.png" alt="RSI vs GDP scatter" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">Wealth vs Sustainability</div>
+        <h3>Does Money Buy Sustainability? Pearson r = 0.86</h3>
+        <p>Strong but imperfect correlation. Kerala beats its GDP by +6.4 RSI points. Maharashtra underperforms by −7.7 despite being India's wealthiest state. Bihar underperforms even for its poverty level — a governance story, not just economics.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-phase-divider">
+    <div class="chart-phase-divider-line"></div>
+    <div class="chart-phase-divider-label">Phase 2 — Global Context</div>
+    <div class="chart-phase-divider-line"></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-block full-width">
+      <img class="chart-img" src="charts/global_tfr_comparison.png" alt="Global TFR comparison" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">Global Trajectories</div>
+        <h3>Three Futures: Collapse, Resilience, and the Question Mark</h3>
+        <p>South Korea at 0.72 shows where unchecked decline leads. Israel at 2.83 shows that high-income resilience is possible. India at 1.98 is at exactly the inflection point South Korea passed in the late 1970s — just before its collapse accelerated.</p>
+      </div>
+    </div>
+    <div class="chart-block full-width">
+      <img class="chart-img" src="charts/global_convergence.png" alt="Global convergence speed chart" loading="lazy" />
+      <div class="chart-caption">
+        <div class="chart-caption-tag">Speed of Decline</div>
+        <h3>India Is Falling Faster Than It Looks</h3>
+        <p>Indexed from each country's peak, India's decline rate of 0.68 children per decade is the second fastest in this dataset — faster than Japan (0.33) and Germany (0.18). The gradual appearance on absolute charts is misleading.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ───────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">Geo<span>Pulse</span></div>
+  <div class="footer-meta">
+    Data: NFHS-5 (2019–21) · Kaggle · World Bank<br/>
+    RSI Methodology: 35% Population · 30% Economic · 20% Social · 15% Geopolitical<br/>
+    Phase 1 · India State-Level Analysis
+  </div>
+</footer>
+
+<!-- ── Tooltip ──────────────────────────────────────────────────────── -->
+<div class="map-tooltip" id="tooltip">
+  <div class="map-tooltip-name" id="tt-name"></div>
+  <div class="map-tooltip-val" id="tt-val"></div>
+</div>
+
+<script src="JScript/map.js"></script>
+</body>
+</html>
