@@ -63,17 +63,47 @@ function fmtGDP(n)    { if (!n) return '—'; return '₹' + (n/1000).toFixed(0)
 function fmtTFR(n)    { if (!n) return '—'; return n.toFixed(2); }
 function fmtChange(n) { if (n === null || n === undefined) return '—'; return (n >= 0 ? '+' : '') + n.toFixed(2); }
 
+// ── Loader helpers ───────────────────────────────────────────────────
+function showLoader() {
+  document.querySelectorAll('.loading-msg').forEach(el => {
+    el.style.display = 'flex';
+    el.innerHTML = `
+      <div class="map-loader">
+        <div class="map-loader-spinner"></div>
+        <div class="map-loader-text">Loading map data…</div>
+      </div>`;
+  });
+}
+
+function hideLoader() {
+  document.querySelectorAll('.loading-msg').forEach(el => {
+    el.style.display = 'none';
+  });
+}
+
+function showError(msg) {
+  document.querySelectorAll('.loading-msg').forEach(el => {
+    el.style.display = 'flex';
+    el.innerHTML = `
+      <div class="map-loader">
+        <div class="map-loader-icon">⚠</div>
+        <div class="map-loader-text" style="color:#C84B31">${msg}</div>
+      </div>`;
+  });
+}
+
 // ── Load data ────────────────────────────────────────────────────────
 async function loadData() {
+  showLoader();
+
   try {
-    // Fetch GeoJSON — sanitize NaN values before parsing
     const [geoText, dataRes, projRes] = await Promise.all([
       fetch('./india.json').then(r => {
-        if (!r.ok) throw new Error('GeoJSON not found (india.json)');
+        if (!r.ok) throw new Error('india.json not found');
         return r.text();
       }),
       fetch('./india_states_final.json').then(r => {
-        if (!r.ok) throw new Error('Data JSON not found (india_states_final.json)');
+        if (!r.ok) throw new Error('india_states_final.json not found');
         return r.text();
       }),
       fetch('./india_tfr_final_projections.json').then(r => r.text()).catch(() => null)
@@ -83,7 +113,6 @@ async function loadData() {
     const geo  = JSON.parse(geoText.replace(/\bNaN\b/g, 'null'));
     const data = JSON.parse(dataRes.replace(/\bNaN\b/g, 'null'));
 
-    // Index state data by name
     data.states.forEach(s => { stateData[s.state] = s; });
 
     // Index projection data by name (non-fatal if file missing)
@@ -94,20 +123,13 @@ async function loadData() {
       } catch(e) { console.warn('Projections JSON parse failed:', e); }
     }
 
+    hideLoader();
     buildMaps(geo);
     buildRankings(data.states);
 
   } catch (err) {
     console.error(err);
-    document.querySelectorAll('.loading-msg').forEach(el => {
-      el.innerHTML = `
-        <span style="color:#C84B31">⚠ ${err.message}</span><br/><br/>
-        <span style="font-size:0.7rem;opacity:0.6">
-          Make sure these two files are in the same folder as index.html:<br/>
-          1. <strong>india.json</strong> — renamed from india.geojson<br/>
-          2. <strong>india_states_final.json</strong> — from your data/processed/ folder
-        </span>`;
-    });
+    showError(err.message);
   }
 }
 
@@ -198,7 +220,7 @@ function updateStateCard(s) {
       document.getElementById(`val-${key}`).textContent = v.toFixed(0);
     });
 
-  // ── Projection data from india_tfr_final_projections.json ──────────
+  // ── Projection data ───────────────────────────────────────────────
   const proj = projData[s.state];
   const projBlock = document.getElementById('card-proj-block');
 
